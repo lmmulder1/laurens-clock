@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
-<title>Laurens' Clock 2.1.13</title>
+<title>Laurens' Clock 2.1.14</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#000;color:#efdfbc;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;overflow:hidden;color-scheme:dark}button,input,select{font:inherit;accent-color:#ffb347}button{cursor:pointer;color:#f1eee8;background:#272727;border:1px solid #444;border-radius:12px;padding:12px 16px}button:focus-visible,input:focus-visible,select:focus-visible,#face:focus-visible{outline:2px solid #ffb347;outline-offset:3px}#face{width:100%;height:100%;height:100dvh;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}#time,.preview-time{font-variant-numeric:tabular-nums;letter-spacing:-.055em;line-height:1;white-space:nowrap;user-select:none}#time{flex:none;font-size:min(28vw,70vh);font-weight:400}#hint{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#858585;font-size:12px;pointer-events:none;transition:opacity .4s}#panel[hidden]{display:none}#panel{position:fixed;inset:0;top:calc(env(safe-area-inset-top,0px) + 28px);overflow:auto;overscroll-behavior:contain;background:#111;color:#eee;padding:18px calc(env(safe-area-inset-right,0px) + 24px) max(18px,env(safe-area-inset-bottom)) calc(env(safe-area-inset-left,0px) + 16px)}.wrap{max-width:760px;margin:auto}.header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.eyebrow{font-size:11px;color:#b1a99a;text-transform:uppercase;letter-spacing:.13em}h1{font-size:23px;margin:4px 0 0;font-weight:650}h2{font-size:14px;margin:0 0 12px;color:#e3ddcf}.primary{background:#efdfbc;color:#191510;border-color:#efdfbc;font-weight:650}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.group{background:#1b1b1b;border:1px solid #303030;border-radius:14px;padding:14px;min-width:0}.wide{grid-column:1/-1}.preview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.sample{background:#000;border:1px solid #333;border-radius:12px;min-width:0;padding:14px 6px 10px;text-align:center;overflow:hidden}.preview-time{display:inline-block;font-size:clamp(22px,6.8vw,60px)}.sample small{display:block;color:#a7a7a7;font-size:11px;margin-top:8px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}.row:first-of-type{margin-top:0}.row:last-child{margin-bottom:0}label{font-size:14px}input[type=color]{height:38px;width:50px;border:1px solid #555;background:#292929;border-radius:8px;padding:3px;cursor:pointer}input[type=range]{width:100%;min-width:0;display:block;margin:8px 0 0}output{color:#efdfbc;font-size:13px;font-variant-numeric:tabular-nums}.sub{color:#b4b4b4;font-size:12px;line-height:1.45;margin:8px 0 0}.rangehead{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:12px}input[type=time],select{color:#eee;background:#262626;border:1px solid #444;border-radius:8px;padding:8px;min-width:0}input[type=checkbox]{width:19px;height:19px;flex-shrink:0}.check{display:flex;align-items:center;gap:9px;justify-content:flex-start}.status{border:1px solid #444;border-radius:10px;padding:10px 12px;margin:12px 0 0;color:#ccc;font-size:13px;line-height:1.4}.status[data-active=true]{color:#a7e4b7;border-color:#375d41}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.buttons button{font-size:13px}.footer{margin:14px 0 0;font-size:12px;color:#aaa;line-height:1.5} @media(max-width:520px){.grid{grid-template-columns:1fr}.preview-time{font-size:clamp(22px,10vw,48px)}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Prevent accidental text selection and iOS long-press callouts on the clock face only. */
@@ -37,10 +37,30 @@
 #activateNight:active{transform:scale(.97);filter:brightness(1.05)}
 #activateNight:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:3px}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.activate-card{background:rgba(38,38,38,.82)}#activateNight{background:#0086ef}}
-/* Independent colour reset controls, matching the existing settings buttons. */
-.colour-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0}
-.colour-reset{font-size:12px;padding:8px 10px;min-height:38px;border-radius:10px}
-.colour-actions input[type=color]{flex-shrink:0}
+/* Colour editor: staged selection, matching the iOS time-picker action bubbles. */
+.colour-swatch{flex:none;width:50px;height:38px;border:1px solid #555;background:#292929;border-radius:8px;padding:3px;display:flex;align-items:stretch}
+.colour-swatch span{display:block;width:100%;border-radius:4px;background:var(--swatch,#fff)}
+#colourDialog{width:min(360px,calc(100% - 32px));max-height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);margin:auto;padding:20px;border:1px solid rgba(255,255,255,.10);border-radius:30px;background:rgba(38,38,38,.96);color:#eee;box-shadow:0 12px 40px #0007;overflow:auto;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#colourDialog::backdrop{background:rgba(0,0,0,.32)}
+#colourTitle{font-size:19px;font-weight:650;margin:0 0 16px;text-align:center;color:#eee}
+.colour-body{display:grid;gap:14px}
+#colourPalette{height:clamp(112px,23vh,208px);position:relative;border-radius:14px;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--hue,0),100%,50%));touch-action:none;cursor:crosshair;outline-offset:3px}
+#colourMarker{position:absolute;left:var(--s,0%);top:var(--v,0%);transform:translate(-50%,-50%);width:22px;height:22px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0009,0 1px 5px #0008;pointer-events:none}
+#colourHue{appearance:none;-webkit-appearance:none;height:16px;margin:6px 0 4px;border-radius:999px;background:linear-gradient(to right,red,#ff0,#0f0,#0ff,#00f,#f0f,red);touch-action:pan-y}
+#colourHue::-webkit-slider-thumb{-webkit-appearance:none;width:25px;height:25px;border:3px solid #fff;border-radius:50%;background:hsl(var(--hue,0),100%,50%);box-shadow:0 1px 5px #0008}
+#colourHue::-moz-range-thumb{width:20px;height:20px;border:3px solid #fff;border-radius:50%;background:hsl(var(--hue,0),100%,50%)}
+.colour-value{display:flex;align-items:center;gap:12px}
+#colourSample{height:46px;flex:1;min-width:0;background:#000;border:1px solid #555;border-radius:12px;display:grid;place-items:center;font-size:30px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.05em}
+#colourHex{width:110px;min-width:0;padding:10px 8px;border:1px solid #555;border-radius:10px;background:#1a1a1a;color:#eee;text-align:center;font-size:16px;text-transform:uppercase}
+#colourHex[aria-invalid=true]{border-color:#ff6961}
+.colour-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px}
+.colour-bubble{display:grid;place-items:center;height:48px;min-width:48px;padding:0 16px;border:1px solid #ffffff25;border-radius:999px;color:#fff;background:linear-gradient(180deg,#505050,#414141);box-shadow:inset 0 1px 1px #ffffff20;font-size:17px;font-weight:500;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.colour-bubble.icon{width:48px;padding:0;flex:none}
+.colour-bubble svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#colourConfirm{background:linear-gradient(180deg,#55a0ff,#3789f5);border-color:#80bdff80;box-shadow:inset 0 1px 2px #c7e5ff55,0 1px 4px #0004}
+#colourConfirm:disabled{opacity:.45;cursor:default}
+.colour-bubble:active{filter:brightness(1.13)}
+@media (orientation:landscape) and (max-height:480px){#colourDialog{width:min(550px,calc(100% - 48px));padding:14px 18px}.colour-body{grid-template-columns:1fr 1fr;align-items:center}#colourPalette{grid-row:span 2;height:130px}#colourTitle{margin-bottom:10px}.colour-footer{margin-top:14px}}
 </style>
 </head>
 <body>
@@ -50,16 +70,28 @@
 <div class="activate-card"><button id="activateNight" type="button">Activeer nachtklok</button></div>
 </div>
 <section id="panel" hidden aria-label="Klokinstellingen"><div class="wrap">
-<header class="header"><div><div class="eyebrow">Laurens' Clock · 2.1.13</div><h1>Instellingen</h1></div><button id="close" class="primary">Gereed</button></header>
+<header class="header"><div><div class="eyebrow">Laurens' Clock · 2.1.14</div><h1>Instellingen</h1></div><button id="close" class="primary">Gereed</button></header>
 <div class="preview" aria-label="Voorbeeld dag en nacht"><div class="sample"><div id="dayPreview" class="preview-time">12:34</div><small>Dag</small></div><div class="sample"><div id="nightPreview" class="preview-time">03:48</div><small>Nacht</small></div></div>
 <div class="grid">
-<section class="group"><h2>Overdag</h2><div class="row"><label for="day">Dagkleur</label><div class="colour-actions"><button id="reset-day" class="colour-reset" type="button" aria-label="Dagkleur terugzetten naar standaardkleur">Default</button><input id="day" type="color" value="#efdfbc"></div></div><div class="rangehead"><label for="dayBrightness">Helderheid cijfers</label><output id="dayBrightnessValue" for="dayBrightness">85%</output></div><input id="dayBrightness" type="range" min="10" max="100" value="85"></section>
-<section class="group"><h2>In de nacht</h2><div class="row"><label for="night">Nachtkleur</label><div class="colour-actions"><button id="reset-night" class="colour-reset" type="button" aria-label="Nachtkleur terugzetten naar standaardkleur">Default</button><input id="night" type="color" value="#ffb347"></div></div><div class="rangehead"><label for="nightBrightness">Helderheid cijfers</label><output id="nightBrightnessValue" for="nightBrightness">85%</output></div><input id="nightBrightness" type="range" min="10" max="100" value="85"></section>
+<section class="group"><h2>Overdag</h2><div class="row"><label for="edit-day">Dagkleur</label><input id="day" type="color" value="#efdfbc" hidden><button id="edit-day" class="colour-swatch" type="button" aria-label="Dagkleur aanpassen" aria-haspopup="dialog"><span></span></button></div><div class="rangehead"><label for="dayBrightness">Helderheid cijfers</label><output id="dayBrightnessValue" for="dayBrightness">85%</output></div><input id="dayBrightness" type="range" min="10" max="100" value="85"></section>
+<section class="group"><h2>In de nacht</h2><div class="row"><label for="edit-night">Nachtkleur</label><input id="night" type="color" value="#ffb347" hidden><button id="edit-night" class="colour-swatch" type="button" aria-label="Nachtkleur aanpassen" aria-haspopup="dialog"><span></span></button></div><div class="rangehead"><label for="nightBrightness">Helderheid cijfers</label><output id="nightBrightnessValue" for="nightBrightness">85%</output></div><input id="nightBrightness" type="range" min="10" max="100" value="85"></section>
 <section class="group"><h2>Cijfers</h2><div class="rangehead"><label for="size">Grootte</label><output id="sizeValue" for="size">100%</output></div><input id="size" type="range" min="45" max="100" value="100"><div class="row"><label for="weight">Dikte</label><select id="weight"><option value="400" selected>Normaal</option><option value="550">Medium</option><option value="600">Halfvet</option><option value="700">Vet</option><option value="800">Extra vet</option></select></div><p class="sub">De cijfers passen zich aan de beschikbare schermruimte aan.</p></section>
 <section class="group"><h2>Dag- en nachtritme</h2><label class="check"><input id="auto" type="checkbox" checked> Automatische nachtkleur</label><div class="row"><label for="start">Nacht begint</label><input id="start" type="time" value="22:00"></div><div class="row"><label for="end">Nacht eindigt</label><input id="end" type="time" value="07:00"></div><p class="sub" id="scheduleStatus"></p></section>
 <section class="group wide"><h2>Scherm aanhouden</h2><label class="check"><input id="keepAwake" type="checkbox" checked> Automatisch scherm aanhouden</label><div id="status" class="status" role="status">Schermstatus wordt gecontroleerd.</div><p id="wakeDiagnostic" class="sub" aria-live="off"></p><div class="buttons"><button id="awake">Scherm aanhouden / opnieuw proberen</button><button id="full">Volledig scherm</button><button id="reset">Standaardwaarden</button></div><p class="sub">Tik bij het starten op Activeer nachtklok, of eenmaal op de klok om scherm aanhouden te vernieuwen (als het is ingeschakeld); tik tweemaal voor instellingen. De helderheidsregelaars veranderen de cijfers, niet de fysieke helderheid van je iPhone. iOS kan scherm aanhouden alsnog beëindigen.</p></section>
 </div><p class="footer">Instellingen worden op dit apparaat bewaard. Dit is een klok, geen alarm: gebruik de Apple Klok-app voor je wekker.</p>
 </div></section>
+<dialog id="colourDialog" aria-labelledby="colourTitle">
+<h2 id="colourTitle">Dagkleur</h2>
+<div class="colour-body">
+<div id="colourPalette" tabindex="0" role="group" aria-label="Verzadiging en helderheid van de kleur. Gebruik de pijltjestoetsen om aan te passen."><span id="colourMarker"></span></div>
+<input id="colourHue" type="range" min="0" max="360" step="1" value="0" aria-label="Kleurtint">
+<div class="colour-value"><div id="colourSample" aria-label="Kleurvoorbeeld">12:34</div><input id="colourHex" type="text" inputmode="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Hexadecimale kleurcode"></div>
+</div>
+<div class="colour-footer">
+<button id="colourCancel" class="colour-bubble icon" type="button" aria-label="Annuleren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button id="colourRestore" class="colour-bubble" type="button" aria-label="Standaardkleur herstellen">Herstel</button>
+<button id="colourConfirm" class="colour-bubble icon" type="button" aria-label="Bevestigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button>
+</div></dialog>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), time=$('time'), face=$('face'), panel=$('panel');
@@ -76,10 +108,29 @@ const mins=s=>{if(!/^\d{2}:\d{2}$/.test(s))return NaN;const [h,m]=s.split(':').m
 function nightMode(now){const a=mins($('start').value),b=mins($('end').value),n=now.getHours()*60+now.getMinutes();return $('auto').checked&&Number.isFinite(a)&&Number.isFinite(b)&&a!==b&&(a<b?n>=a&&n<b:n>=a||n<b);}
 function fit(){const cs=getComputedStyle(face),w=face.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=face.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(w<=0||h<=0)return;time.style.fontSize='100px';const measured=time.getBoundingClientRect().width;if(!measured)return;const ratio=Number($('size').value)/100;time.style.fontSize=Math.max(1,Math.floor(Math.min(w*100/measured,h)*ratio))+'px';}
 function update(force=false){const now=new Date(),str=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),night=nightMode(now),weight=$('weight').value;time.textContent=str;time.style.color=$(night?'night':'day').value;time.style.opacity=Number($(night?'nightBrightness':'dayBrightness').value)/100;time.style.fontWeight=weight;if(force||str!==lastText||weight!==lastWeight){fit();lastText=str;lastWeight=weight;}}
-function previews(){for(const mode of ['day','night']){const el=$(mode+'Preview');el.style.color=$(mode).value;el.style.opacity=Number($(mode+'Brightness').value)/100;el.style.fontWeight=$('weight').value;el.style.transform='scale('+Number($('size').value)/100+')';$(mode+'BrightnessValue').textContent=$(mode+'Brightness').value+'%';}$('sizeValue').textContent=$('size').value+'%';$('scheduleStatus').textContent=!$('auto').checked?'Dagkleur blijft actief.':$('start').value===$('end').value?'Begin en einde zijn gelijk; dagkleur blijft actief.':nightMode(new Date())?'Nachtkleur is nu actief.':'Dagkleur is nu actief.';}
+function previews(){for(const mode of ['day','night']){const el=$(mode+'Preview');el.style.color=$(mode).value;$('edit-'+mode).style.setProperty('--swatch',$(mode).value);el.style.opacity=Number($(mode+'Brightness').value)/100;el.style.fontWeight=$('weight').value;el.style.transform='scale('+Number($('size').value)/100+')';$(mode+'BrightnessValue').textContent=$(mode+'Brightness').value+'%';}$('sizeValue').textContent=$('size').value+'%';$('scheduleStatus').textContent=!$('auto').checked?'Dagkleur blijft actief.':$('start').value===$('end').value?'Begin en einde zijn gelijk; dagkleur blijft actief.':nightMode(new Date())?'Nachtkleur is nu actief.':'Dagkleur is nu actief.';}
 function changed(){save();update(true);previews();}
-// Reset only the selected colour, preserving brightness and all other settings.
-for(const mode of ['day','night']){$('reset-'+mode).addEventListener('click',()=>{$(mode).value=defaults[mode];changed();});}
+// Stage colours independently; only the blue confirmation writes settings.
+const colourDialog=$('colourDialog'),colourPalette=$('colourPalette'),colourHue=$('colourHue'),colourHex=$('colourHex');
+let colourMode=null,draftColour='#000000',hsv=[0,0,0];
+const clamp01=n=>Math.min(1,Math.max(0,n));
+function hexToHsv(hex){const [r,g,b]=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){h=max===r?((g-b)/d)%6:max===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360;}return [h,max?d/max:0,max];}
+function hsvToHex([h,s,v]){const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0');};return '#'+f(5)+f(3)+f(1);}
+function renderColour(writeHex=true){const [h,s,v]=hsv;colourDialog.style.setProperty('--hue',h);colourPalette.style.setProperty('--s',s*100+'%');colourPalette.style.setProperty('--v',(1-v)*100+'%');colourHue.value=Math.round(h);$('colourSample').style.color=draftColour;if(writeHex)colourHex.value=draftColour.toUpperCase();colourHex.removeAttribute('aria-invalid');$('colourConfirm').disabled=false;}
+function setDraft(hex){draftColour=hex.toLowerCase();hsv=hexToHsv(draftColour);renderColour();}
+function openColour(mode){if(colourDialog.open)return;colourMode=mode;$('colourTitle').textContent=mode==='day'?'Dagkleur':'Nachtkleur';setDraft($(mode).value);colourDialog.showModal();$('colourCancel').focus({preventScroll:true});}
+for(const mode of ['day','night'])$('edit-'+mode).addEventListener('click',()=>openColour(mode));
+function changeHsv(){draftColour=hsvToHex(hsv);renderColour();}
+colourHue.addEventListener('input',()=>{hsv[0]=Number(colourHue.value);changeHsv();});
+function pickColour(e){const r=colourPalette.getBoundingClientRect();hsv[1]=clamp01((e.clientX-r.left)/r.width);hsv[2]=clamp01(1-(e.clientY-r.top)/r.height);changeHsv();}
+colourPalette.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;colourPalette.setPointerCapture(e.pointerId);pickColour(e);});
+colourPalette.addEventListener('pointermove',e=>{if(colourPalette.hasPointerCapture(e.pointerId))pickColour(e);});
+colourPalette.addEventListener('keydown',e=>{const step=e.shiftKey?.1:.02;if(e.key==='ArrowLeft')hsv[1]=clamp01(hsv[1]-step);else if(e.key==='ArrowRight')hsv[1]=clamp01(hsv[1]+step);else if(e.key==='ArrowUp')hsv[2]=clamp01(hsv[2]+step);else if(e.key==='ArrowDown')hsv[2]=clamp01(hsv[2]-step);else return;e.preventDefault();changeHsv();});
+colourHex.addEventListener('input',()=>{const value=colourHex.value.trim().replace(/^#/,'');if(!/^[0-9a-f]{6}$/i.test(value)){colourHex.setAttribute('aria-invalid','true');$('colourConfirm').disabled=true;return;}draftColour='#'+value.toLowerCase();hsv=hexToHsv(draftColour);renderColour(false);});
+$('colourCancel').addEventListener('click',()=>colourDialog.close());
+$('colourRestore').addEventListener('click',()=>{if(colourMode)setDraft(defaults[colourMode]);});
+$('colourConfirm').addEventListener('click',()=>{if(!colourMode||$('colourConfirm').disabled)return;$(colourMode).value=draftColour;changed();colourDialog.close();});
+colourDialog.addEventListener('close',()=>{const mode=colourMode;colourMode=null;if(mode)$('edit-'+mode).focus({preventScroll:true});});
 for(const id of ids.filter(x=>x!=='keepAwake')){$(id).addEventListener('input',changed);$(id).addEventListener('change',changed);}
 function status(message,active=false){$('status').textContent=message;$('status').dataset.active=String(active);}
 function diagnostic(detail){lastDetail=detail;$('wakeDiagnostic').textContent=attempts?`Aanvraag ${attempts} · ${new Date(lastAttempt).toLocaleTimeString('nl-NL')} · ${retryReason} · ${detail}`:detail;}
